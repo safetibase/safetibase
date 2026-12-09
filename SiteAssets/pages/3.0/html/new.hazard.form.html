@@ -754,10 +754,7 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
     for (var i = 0; i < data.d.results.length; i++) {
 
         var item = data.d.results[i];
-
-        if (item.Title !== "Temporary Works Construction") {
-            sTerm += '<option value="' + item.ID + '">' + item.Title + '</option>';
-        }
+        sTerm += '<option value="' + item.ID + '">' + item.Title + '</option>';
     }
 
     $('#pwstructurespanel').html(
