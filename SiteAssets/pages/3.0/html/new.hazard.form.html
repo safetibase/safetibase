@@ -29,9 +29,9 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
     </select>
 </div>
 <div class="select-panel" id="hazardRiskOwnerPanel">
-    <label class="tpos-lbl" for="cdmHazardOwner">CDM/Project Risk <span aria-hidden="true">*</span></label>
-    <select id="cdmHazardOwner" required aria-required="true">
-        <option value="">Loading CDM/Project Risk options...</option>
+    <label class="tpos-lbl" for="cdmResidualRiskOwnerSelect">CSM/Project Risk <span aria-hidden="true">*</span></label>
+    <select id="cdmResidualRiskOwnerSelect" required aria-required="true">
+        <option value="">Loading CSM/Project Risk options...</option>
     </select>
 </div>
 <div class="risk-panel" id="inirisk">
@@ -798,9 +798,7 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
         const baseUrl = _spPageContextInfo.webAbsoluteUrl + "/_api/web/lists/getByTitle(";
         const tagsUrl = baseUrl + "'cdmTags')/items?$select=ID,Title&$orderby=Title";
         const riskOwnersUrl = baseUrl +
-            "'cdmCompanies')/items?$select=ID,Title,cdmCompanyRole/Title" +
-            "&$expand=cdmCompanyRole/Title" +
-            "&$filter=cdmCompanyRole/Title eq 'Design house'&$orderby=Title";
+            "'cdmResidualRiskOwners')/items?$select=ID,Title&$orderby=Title";
 
         try {
             const responses = await Promise.all([
@@ -819,20 +817,20 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
             const disciplines = responses[0].d.results;
             const riskOwners = responses[1].d.results;
             const $discipline = $("#cdmHazardTags").empty();
-            const $riskOwner = $("#cdmHazardOwner").empty();
+            const $riskOwner = $("#cdmResidualRiskOwnerSelect").empty();
 
             $discipline.append($("<option>", { value: "", text: "Select a discipline" }));
             disciplines.forEach(function (item) {
                 $discipline.append($("<option>", { value: item.Title, text: item.Title }));
             });
 
-            $riskOwner.append($("<option>", { value: "", text: "Select CDM/Project Risk" }));
+            $riskOwner.append($("<option>", { value: "", text: "Select CSM/Project Risk" }));
             riskOwners.forEach(function (item) {
-                $riskOwner.append($("<option>", { value: item.ID, text: item.Title }));
+                $riskOwner.append($("<option>", { value: item.Title, text: item.Title }));
             });
         } catch (error) {
             console.error("Failed to load required hazard metadata options", error);
-            toastr.error("Could not load Discipline and CDM/Project Risk options");
+            toastr.error("Could not load Discipline and CSM/Project Risk options");
         }
     }
 
@@ -1138,7 +1136,7 @@ async function savehazards() {
         var rs = sanitizeInput($('#cdmRiskDescription').val());
         var ms = sanitizeInput($('#cdmMitigationDescription').val());
         var discipline = $('#cdmHazardTags').val();
-        var riskOwnerId = $('#cdmHazardOwner').val();
+        var residualRiskOwner = $('#cdmResidualRiskOwnerSelect').val();
 
         if (!hz) {
             toastr.error('Please describe the hazard');
@@ -1149,9 +1147,9 @@ async function savehazards() {
             $('#cdmHazardTags').focus();
             return;
         }
-        if (!riskOwnerId) {
-            toastr.error('Please select a CDM/Project Risk');
-            $('#cdmHazardOwner').focus();
+        if (!residualRiskOwner) {
+            toastr.error('Please select a CSM/Project Risk');
+            $('#cdmResidualRiskOwnerSelect').focus();
             return;
         }
         if (!rs) rs = 'Awaiting risk assessment';
@@ -1228,7 +1226,7 @@ async function savehazards() {
                     cdmInitialRisk: risks,
                     cdmResidualRisk: risks,
                     cdmHazardTypeId: 2,
-                    cdmHazardOwnerId: Number(riskOwnerId),
+                    cdmResidualRiskOwner: residualRiskOwner,
                     cdmInitialRiskScore: rscv,
                     cdmResidualRiskScore: rscv,
                     cdmUniclass: "Open",
