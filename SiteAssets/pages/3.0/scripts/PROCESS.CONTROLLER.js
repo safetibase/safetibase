@@ -3697,7 +3697,7 @@ async function tposcustomfilters(data, forExport) {
     $('#assetTypeFilter').multiselect({ columns: 1, placeholder: 'Select Asset Type(s)', search: true, selectAll: true });
     $('#stageFilter').multiselect({ columns: 1, placeholder: 'Select Stage(s)', search: true, selectAll: true });
     $('#statusFilter').multiselect({ columns: 1, placeholder: 'Select Status', search: true, selectAll: true });
-    $('#riskOwnerFilter').multiselect({ columns: 1, placeholder: 'Select CDM/Project Risk', search: true, selectAll: true });
+    $('#riskOwnerFilter').multiselect({ columns: 1, placeholder: 'Select CSM/Project Risk', search: true, selectAll: true });
     $('#tagsFilter').multiselect({ columns: 1, placeholder: 'Select Discipline(s)', search: true, selectAll: true });
 
     $('#applyfilters').click(function () {

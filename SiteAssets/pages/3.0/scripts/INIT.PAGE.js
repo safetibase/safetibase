@@ -1535,6 +1535,7 @@ function setupnewhazard() {
     $('#newhazardform').load('../3.0/html/new.hazard.form.html', function() {
         $('.selectnext').hide();
         tposdata.get('cdmSites', '', '', 'sel_sites');
+        loadHazardCreationDropdowns();
 
     });
 }

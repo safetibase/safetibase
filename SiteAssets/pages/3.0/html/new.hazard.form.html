@@ -22,6 +22,18 @@ onblur="WaterMarkhazard(this, event);" onfocus="WaterMarkhazard(this, event);"
     style="color: gray"
 onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, event);"></textarea>
 </div>
+<div class="select-panel" id="hazardDisciplinePanel">
+    <label class="tpos-lbl" for="cdmHazardTags">Discipline <span aria-hidden="true">*</span></label>
+    <select id="cdmHazardTags" required aria-required="true">
+        <option value="">Loading disciplines...</option>
+    </select>
+</div>
+<div class="select-panel" id="hazardRiskOwnerPanel">
+    <label class="tpos-lbl" for="cdmResidualRiskOwnerSelect">CSM/Project Risk <span aria-hidden="true">*</span></label>
+    <select id="cdmResidualRiskOwnerSelect" required aria-required="true">
+        <option value="">Loading CSM/Project Risk options...</option>
+    </select>
+</div>
 <div class="risk-panel" id="inirisk">
     <div style="display:flex">
         <div class="tpos-initial-risk-lbl">Initial risk score (optional)</div>
@@ -754,10 +766,7 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
     for (var i = 0; i < data.d.results.length; i++) {
 
         var item = data.d.results[i];
-
-        if (item.Title !== "Temporary Works Construction") {
-            sTerm += '<option value="' + item.ID + '">' + item.Title + '</option>';
-        }
+        sTerm += '<option value="' + item.ID + '">' + item.Title + '</option>';
     }
 
     $('#pwstructurespanel').html(
@@ -784,6 +793,46 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
         $('.button-row').show();
     });
 }
+
+    async function loadHazardCreationDropdowns() {
+        const baseUrl = _spPageContextInfo.webAbsoluteUrl + "/_api/web/lists/getByTitle(";
+        const tagsUrl = baseUrl + "'cdmTags')/items?$select=ID,Title&$orderby=Title";
+        const riskOwnersUrl = baseUrl +
+            "'cdmResidualRiskOwners')/items?$select=ID,Title&$orderby=Title";
+
+        try {
+            const responses = await Promise.all([
+                $.ajax({
+                    url: tagsUrl,
+                    method: "GET",
+                    headers: { "Accept": "application/json;odata=verbose" }
+                }),
+                $.ajax({
+                    url: riskOwnersUrl,
+                    method: "GET",
+                    headers: { "Accept": "application/json;odata=verbose" }
+                })
+            ]);
+
+            const disciplines = responses[0].d.results;
+            const riskOwners = responses[1].d.results;
+            const $discipline = $("#cdmHazardTags").empty();
+            const $riskOwner = $("#cdmResidualRiskOwnerSelect").empty();
+
+            $discipline.append($("<option>", { value: "", text: "Select a discipline" }));
+            disciplines.forEach(function (item) {
+                $discipline.append($("<option>", { value: item.Title, text: item.Title }));
+            });
+
+            $riskOwner.append($("<option>", { value: "", text: "Select CSM/Project Risk" }));
+            riskOwners.forEach(function (item) {
+                $riskOwner.append($("<option>", { value: item.Title, text: item.Title }));
+            });
+        } catch (error) {
+            console.error("Failed to load required hazard metadata options", error);
+            toastr.error("Could not load Discipline and CSM/Project Risk options");
+        }
+    }
 
     function updateHiddenSelections() {
         var siteIds = $('#selectedsite .qresult').map(function() { return $(this).data('value'); }).get();
@@ -1086,9 +1135,21 @@ async function savehazards() {
         var hz = sanitizeInput($('#cdmHazardDescription').val());
         var rs = sanitizeInput($('#cdmRiskDescription').val());
         var ms = sanitizeInput($('#cdmMitigationDescription').val());
+        var discipline = $('#cdmHazardTags').val();
+        var residualRiskOwner = $('#cdmResidualRiskOwnerSelect').val();
 
         if (!hz) {
             toastr.error('Please describe the hazard');
+            return;
+        }
+        if (!discipline) {
+            toastr.error('Please select a Discipline');
+            $('#cdmHazardTags').focus();
+            return;
+        }
+        if (!residualRiskOwner) {
+            toastr.error('Please select a CSM/Project Risk');
+            $('#cdmResidualRiskOwnerSelect').focus();
             return;
         }
         if (!rs) rs = 'Awaiting risk assessment';
@@ -1161,9 +1222,11 @@ async function savehazards() {
                     cdmHazardDescription: hz,
                     cdmRiskDescription: rs,
                     cdmMitigationDescription: ms,
+                    cdmHazardTags: discipline,
                     cdmInitialRisk: risks,
                     cdmResidualRisk: risks,
                     cdmHazardTypeId: 2,
+                    cdmResidualRiskOwner: residualRiskOwner,
                     cdmInitialRiskScore: rscv,
                     cdmResidualRiskScore: rscv,
                     cdmUniclass: "Open",
