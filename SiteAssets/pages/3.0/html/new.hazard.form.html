@@ -22,18 +22,6 @@ onblur="WaterMarkhazard(this, event);" onfocus="WaterMarkhazard(this, event);"
     style="color: gray"
 onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, event);"></textarea>
 </div>
-<div class="select-panel" id="hazardDisciplinePanel">
-    <label class="tpos-lbl" for="cdmHazardTags">Discipline <span aria-hidden="true">*</span></label>
-    <select id="cdmHazardTags" required aria-required="true">
-        <option value="">Loading disciplines...</option>
-    </select>
-</div>
-<div class="select-panel" id="hazardRiskOwnerPanel">
-    <label class="tpos-lbl" for="cdmResidualRiskOwnerSelect">CSM/Project Risk <span aria-hidden="true">*</span></label>
-    <select id="cdmResidualRiskOwnerSelect" required aria-required="true">
-        <option value="">Loading CSM/Project Risk options...</option>
-    </select>
-</div>
 <div class="risk-panel" id="inirisk">
     <div style="display:flex">
         <div class="tpos-initial-risk-lbl">Initial risk score (optional)</div>
@@ -325,7 +313,27 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
             <div id="selectedAssetsDisplay" class="tpos-selection"></div>
         </div>
 
-        <div id="stageDisplayPanel" style="margin-top:1em;">
+        <div id="hazardMetadataPanel" class="hazard-metadata-panel" style="display:none;">
+            <div class="hazard-metadata-select">
+                <label class="tpos-lbl" for="cdmHazardTags">Discipline</label>
+                <div class="customfiltersection">
+                    <select id="cdmHazardTags" required aria-required="true">
+                        <option value="">Loading disciplines...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hazard-metadata-select">
+                <label class="tpos-lbl" for="cdmResidualRiskOwnerSelect">CSM/Project Risk</label>
+                <div class="customfiltersection">
+                    <select id="cdmResidualRiskOwnerSelect" required aria-required="true">
+                        <option value="">Loading CSM/Project Risk options...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="stageDisplayPanel" style="display:none; margin-top:1em;">
             <div class="tpos-lbl">Select stage(s)</div>
             <div id="pwstructurespanel"></div>
         </div>
@@ -653,6 +661,7 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
                 loadStageDropdown();
             }
 
+            $('#hazardMetadataPanel').show();
             $('#stageDisplayPanel').show();
         }
 
@@ -732,6 +741,10 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
                     $('#selectedAssetsDisplay').html('');
 
                     $('#assetDisplayPanel').hide();
+                    $('#hazardMetadataPanel').hide();
+                    $('#stageDisplayPanel').hide();
+                    $('#pwstructurespanel').html('');
+                    $('#selectedstructures').val([]);
                 }
             }
 
@@ -879,6 +892,7 @@ onblur="WaterMarkmitigation(this, event);" onfocus="WaterMarkmitigation(this, ev
     }
 
     $(document).ready(function() {
+        loadHazardCreationDropdowns();
         toggleSaveButton();
         // Keep asset panels visible as blank template boxes until selections are made
         $('#assetTypeGroupPanel').show();

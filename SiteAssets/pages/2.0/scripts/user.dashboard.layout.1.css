@@ -1062,9 +1062,12 @@ a.ms-tv-header:hover {
 }
 
 .risk-panel {
-    width: 48%;
-    padding: 1% 1% 1% 1%;
-    float: left;
+    width: 100%;
+    max-width: 720px;
+    box-sizing: border-box;
+    padding: 1% 0;
+    float: none;
+    clear: both;
 }
 
 .risk-panel-xtra {
@@ -1074,8 +1077,8 @@ a.ms-tv-header:hover {
 }
 
 .risk-tbl {
-    width: 140%;
-    /* margin:0 auto; */
+    width: 100%;
+    table-layout: fixed;
     text-align: center;
     background-color: rgba(51, 51, 51, 0.9);
     color: rgb(255, 255, 255);
@@ -1084,17 +1087,72 @@ a.ms-tv-header:hover {
 
 .mini-risk-tbl {
     width: 100%;
+    table-layout: fixed;
 }
 
 .rs {
-    width: 50px;
+    width: auto;
     height: 30px;
-    font-size: 0.9em;
+    font-size: clamp(0.65rem, 1vw, 0.9rem);
     /* border:1px dotted rgb(255, 255, 255); */
 }
 
 .rsc {
-    font-size: 1.8em;
+    font-size: clamp(0.75rem, 1.2vw, 1.8em);
+    overflow-wrap: anywhere;
+}
+
+.rss {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.riskscoring {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.hazard-metadata-panel {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    margin: 1.5em 0 1em 0;
+    clear: both;
+}
+
+.hazard-metadata-select {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.hazard-metadata-select .tpos-lbl {
+    display: block;
+    margin-bottom: 0.35em;
+}
+
+.hazard-metadata-select .customfiltersection,
+.hazard-metadata-select .customfiltersection select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .risk-panel {
+        max-width: 100%;
+    }
+
+    .rs {
+        height: 28px;
+        padding: 2px;
+    }
+
+    .hazard-metadata-panel {
+        flex-wrap: wrap;
+    }
+
+    .hazard-metadata-select {
+        flex-basis: 100%;
+    }
 }
 
 .clr_1 {
