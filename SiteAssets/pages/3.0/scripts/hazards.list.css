@@ -414,6 +414,27 @@
   width:  75%;
 }
 
+.hazard-metadata-panel {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hazard-metadata-select {
+  flex: 0 0 auto;
+  width: 75%;
+}
+
+.hazard-metadata-select .customfiltersection {
+  width: 100%;
+}
+
+.hazard-metadata-select .customfiltersection select,
+#pwstructurespanel .ms-options-wrap > button {
+  width: 100%;
+  height: 34px;
+  box-sizing: border-box;
+}
+
 .block-container {
   display: flex;
   height: auto;
